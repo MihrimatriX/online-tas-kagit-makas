@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Server } from "socket.io";
+import { config, configWarnings } from "./config.js";
 import { injectSeo, resolvePublicOrigin, seoForRequest } from "./seo.js";
 import { registerAdminEvents } from "./socket/admin.events.js";
 import { registerPlayerEvents } from "./socket/player.events.js";
@@ -14,15 +15,15 @@ import { MemoryStore } from "./state/memory-store.js";
 import { loadPersistedStore, savePersistedStore } from "./state/persist.js";
 import { restoreAfterBoot, sweepIdleLobbies } from "./tournament/presence.service.js";
 
-const port = Number(process.env.PORT ?? 4000);
-const host = process.env.HOST ?? "0.0.0.0";
+const { port, host } = config;
+for (const warning of configWarnings(config)) console.warn(`[config] ${warning}`);
 const corsOrigin = resolveCorsOrigin();
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SWEEP_INTERVAL_MS = 10 * 60 * 1000;
 
 const app = express();
 app.disable("x-powered-by");
-if (process.env.TRUST_PROXY === "1") app.set("trust proxy", true);
+if (config.trustProxy) app.set("trust proxy", true);
 app.use(cors({ origin: corsOrigin }));
 app.use((_req, res, next) => {
   res.set({
@@ -49,17 +50,17 @@ try {
 const context: SocketContext = { io, store };
 
 app.get("/health", (_req, res) => {
-  res.json({ ok: true, lobbies: store.lobbies.size });
+  res.json({ ok: true, version: config.version, uptime: Math.round(process.uptime()), lobbies: store.lobbies.size });
 });
 
-const frontendDist = process.env.FRONTEND_DIST ?? join(__dirname, "../../frontend/dist");
-if (process.env.SERVE_FRONTEND === "1" && existsSync(frontendDist)) {
+const frontendDist = config.frontendDist ?? join(__dirname, "../../frontend/dist");
+if (config.serveFrontend && existsSync(frontendDist)) {
   const indexPath = join(frontendDist, "index.html");
   const indexHtml = existsSync(indexPath) ? readFileSync(indexPath, "utf8") : "";
   app.use(express.static(frontendDist, { index: false, maxAge: "1h" }));
   app.get(/.*/, (req, res) => {
     const origin = resolvePublicOrigin({
-      publicOrigin: process.env.PUBLIC_ORIGIN,
+      publicOrigin: config.publicOrigin,
       forwardedProto: req.get("x-forwarded-proto"),
       forwardedHost: req.get("x-forwarded-host"),
       protocol: req.protocol,
@@ -101,7 +102,7 @@ httpServer.listen(port, host, () => {
   restoreAfterBoot(context);
   setInterval(() => sweepIdleLobbies(context), SWEEP_INTERVAL_MS).unref();
   setInterval(() => lobbyCreateLimiter.sweep(), 60_000).unref();
-  console.log(`RPS Arena listening on http://${host}:${port}`);
+  console.log(`RPS Arena ${config.version} (${config.env}) listening on http://${host}:${port}`);
 });
 
 // Docker stop / Ctrl+C: flush the debounced write so a restart loses nothing.
@@ -117,10 +118,10 @@ for (const signal of ["SIGTERM", "SIGINT"] as const) {
 }
 
 function resolveCorsOrigin(): boolean | string | string[] {
-  const raw = process.env.FRONTEND_ORIGIN?.trim();
+  const raw = config.frontendOrigin;
   if (!raw || raw === "*" || raw === "true") {
     // Same-origin container / LAN access reflects the request Origin; plain dev defaults to Vite.
-    if (!raw && process.env.SERVE_FRONTEND !== "1") return "http://localhost:5173";
+    if (!raw && !config.serveFrontend) return "http://localhost:5173";
     return true;
   }
   if (raw.includes(",")) {

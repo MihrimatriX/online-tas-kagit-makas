@@ -26,7 +26,7 @@ Gerçek zamanlı, eleme usulü taş-kağıt-makas turnuvası. React, Node.js ve 
 docker compose up -d --build
 ```
 
-Uygulama [http://localhost:4000](http://localhost:4000) adresinde açılır. Kalıcı veri `tmk-data` volume'ünde, `/data/store.json` dosyasında durur.
+Uygulama [http://localhost:4000](http://localhost:4000) adresinde açılır. Sunucuya kurulum, reverse proxy ayarı, güncelleme ve yedek için [docs/DEPLOY.md](docs/DEPLOY.md) dosyasına bakın. Kalıcı veri `tmk-data` volume'ünde, `/data/store.json` dosyasında durur.
 
 ## Geliştirme
 
@@ -78,6 +78,8 @@ frontend/src/
 | `PERSIST`         | `0` ise diske yazmaz                      | açık                |
 | `PUBLIC_ORIGIN`   | Canonical / Open Graph origin             | istek başlıkları    |
 | `VITE_SOCKET_URL` | Build-time socket URL (boşsa same-origin) | boş                 |
+| `NODE_ENV`        | `production` ise eksik üretim ayarları loglanır | Docker'da `production` |
+| `GIT_SHA`         | `/health` ve açılış logunda görünen sürüm | `dev` |
 | `TRUST_PROXY`     | `1` ise IP için `X-Forwarded-For` kullanılır (reverse proxy arkasında açın) | kapalı |
 | `MAX_CONNECTIONS_PER_IP` | IP başına eşzamanlı socket | `20` |
 | `RATE_EVENT_BURST` / `RATE_EVENT_PER_SECOND` | Socket başına event limiti (token bucket) | `20` / `10` |

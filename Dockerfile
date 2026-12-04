@@ -18,12 +18,16 @@ RUN npm run build
 FROM node:22-alpine AS runner
 WORKDIR /app
 
+# Shown in /health and the boot log; CI passes the commit SHA.
+ARG GIT_SHA=dev
+
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=4000 \
     SERVE_FRONTEND=1 \
     DATA_FILE=/data/store.json \
-    FRONTEND_ORIGIN=*
+    FRONTEND_ORIGIN=* \
+    GIT_SHA=$GIT_SHA
 
 COPY package.json package-lock.json ./
 COPY backend/package.json ./backend/
