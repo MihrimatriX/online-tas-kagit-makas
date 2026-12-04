@@ -17,9 +17,18 @@ export function hashSecret(secret: string) {
   return createHash("sha256").update(secret).digest("hex");
 }
 
+/**
+ * Policy switches for builds that are not the public server. The browser-only demo turns
+ * `rateBots` on so a solo player still has rated opponents; the real server never does.
+ */
+export const statsPolicy = { rateBots: false };
+
+const encoder = new TextEncoder();
+
 function sameHash(a: string, b: string) {
-  const left = Buffer.from(a, "hex");
-  const right = Buffer.from(b, "hex");
+  // Byte views of the hex strings: equal hashes have equal lengths, and no Buffer is needed.
+  const left = encoder.encode(a);
+  const right = encoder.encode(b);
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
@@ -39,7 +48,7 @@ export function claimProfile(store: MemoryStore, id: string, secret: string): Pr
 export function captureClaims(players: Player[]): Record<string, SeededClaim> {
   const claims: Record<string, SeededClaim> = {};
   for (const player of players) {
-    if (player.isTest || !player.profile) continue;
+    if (!player.profile || (player.isTest && !statsPolicy.rateBots)) continue;
     claims[player.id] = { ...player.profile, name: player.name };
   }
   return claims;

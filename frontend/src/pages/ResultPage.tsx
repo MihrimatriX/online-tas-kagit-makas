@@ -1,4 +1,3 @@
-import { Trophy } from "lucide-react";
 import { TournamentSnapshot } from "../types";
 
 interface ResultPageProps {
@@ -23,12 +22,13 @@ export function ResultPage({ snapshot, playerId, isAdmin, onOpenBracket }: Resul
   const rounds = played.reduce((sum, match) => sum + match.rounds.length, 0);
 
   return (
-    <div className="result card">
-      <section className="result__crown">
-        <Trophy className="result__trophy" size={44} aria-hidden="true" />
-        <span className="field__label">Şampiyon</span>
-        <h1 className="result__name">{champion?.name ?? "—"}</h1>
-        {champion?.id === playerId && <p className="result__you">Bu sensin. Tebrikler.</p>}
+    <div className="result">
+      <section className={`result__crown${champion?.id === playerId ? " is-you" : ""}`}>
+        <span className="result__label">Şampiyon</span>
+        <h1 className="result__name">
+          <span>{champion?.name ?? "—"}</span>
+        </h1>
+        {champion?.id === playerId && <p className="result__you">Bu sensin. Tablonun tepesindesin.</p>}
       </section>
 
       <ol className="podium">

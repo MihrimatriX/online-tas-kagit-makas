@@ -1,5 +1,6 @@
 import { ExternalLink, Link2, X } from "lucide-react";
 import { AdminRoomSettings } from "../components/admin/AdminRoomSettings";
+import { IS_DEMO } from "../lib/env";
 import { adminActionLabel, formatClock, statusLabel } from "../lib/format";
 import { SafeMatch, TournamentSnapshot } from "../types";
 
@@ -255,6 +256,7 @@ export function AdminPage({ snapshot, playerId, overlayUrl, chromaUrl, onCommand
             </div>
           </section>
 
+          {!IS_DEMO && (
           <section>
             <header className="sheet-head">
               <h2>Yayın ekranı</h2>
@@ -286,6 +288,7 @@ export function AdminPage({ snapshot, playerId, overlayUrl, chromaUrl, onCommand
               )}
             </div>
           </section>
+          )}
 
           <section>
             <header className="sheet-head">

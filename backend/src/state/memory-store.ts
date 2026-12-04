@@ -108,6 +108,9 @@ export class MemoryStore {
     return this.addPlayer(socketId, lobby, playerName);
   }
 
+  /** Name for the n-th bot in a lobby; the browser demo swaps in persona names. */
+  botName = (serial: number) => `Bot ${String(serial).padStart(2, "0")}`;
+
   addTestPlayers(lobbyId: string, count: number) {
     const lobby = this.requireLobby(lobbyId);
     if (lobby.tournamentId) throw new Error("Eşleşmeler çekildikten sonra bot eklenemez");
@@ -118,7 +121,7 @@ export class MemoryStore {
     let serial = lobby.players.filter((player) => player.isTest).length;
     while (added.length < Math.min(count, room)) {
       serial += 1;
-      const name = `Bot ${String(serial).padStart(2, "0")}`;
+      const name = this.botName(serial);
       if (hasName(lobby, name)) continue;
       const bot = createPlayer(null, name, false, true);
       lobby.players.push(bot);

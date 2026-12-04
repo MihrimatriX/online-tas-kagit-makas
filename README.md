@@ -2,6 +2,10 @@
 
 Gerçek zamanlı, eleme usulü taş-kağıt-makas turnuvası. React, Node.js ve Socket.io ile yazıldı; tek bir Docker container'ında çalışır.
 
+**Canlı demo:** https://mihrimatrix.github.io/online-tas-kagit-makas/ (sunucusuz, botlara karşı; aşağıya bakın)
+
+![Giriş ekranı](docs/screenshots/landing.png)
+
 ![Maç ekranı](docs/screenshots/match.png)
 
 ![Turnuva tablosu ve canlı akış](docs/screenshots/bracket.png)
@@ -20,6 +24,19 @@ Gerçek zamanlı, eleme usulü taş-kağıt-makas turnuvası. React, Node.js ve 
 - Hesapsız oyuncu istatistikleri ve liderlik tablosu: tarayıcı anonim bir profil kimliği tutar. Biten her turnuva sonrası galibiyet, raunt, şampiyonluk ve Elo puanı (başlangıç 1000, K=32) güncellenir. Hükmen ve BYE maçları sayılmaz. `GET /api/leaderboard`, `GET /api/profiles/:id`.
 - Sekme kapansa bile oyuncu yeniden bağlanır. Yönetici düşerse 30 sn sonra yetki başkasına geçer. `Ayrıl` ile turnuvadan çekilinebilir.
 - Durum diske yazılır (`DATA_FILE`). Restart sonrası saatler yeniden kurulur, SIGTERM gelince dosya hemen yazılır. 3 saat boyunca kimsenin girmediği lobiler silinir.
+
+## GitHub Pages demosu
+
+`npm run build:demo` statik bir sürüm üretir (`frontend/dist-demo`). Bu sürümde sunucu yoktur: `backend/src` içindeki turnuva motorunun kendisi tarayıcıda çalışır, socket.io yerine sayfa içi bir taşıyıcı kullanılır (`frontend/src/demo/`). `main`'e her push'ta `.github/workflows/pages.yml` demoyu yayınlar.
+
+| | Demo (Pages) | Tam sürüm (sunucu) |
+|---|---|---|
+| Rakipler | Tarayıcıda oynayan botlar | Gerçek oyuncular, istenirse bot |
+| Kura, tablo, round, AFK, yönetici komutları | Aynı motor, aynen | Aynen |
+| Davet linki, açık lobiye katılma, OBS overlay | Yok | Var |
+| Lobi ve liderlik tablosu | Sadece bu tarayıcıda (localStorage), botlar da Elo alır | Sunucuda, herkes için ortak |
+
+Yerelde denemek için: `npm run dev:demo`. İlk kurulumda bir kez **Settings → Pages → Source: GitHub Actions** seçilmelidir.
 
 ## Hızlı başlangıç (Docker)
 
@@ -47,6 +64,7 @@ npm run dev
 npm run typecheck
 npm test             # Vitest: maç kuralları, tablo, turnuva akışı, persist, SEO kaçışları
 npm run build
+npm run build:demo   # sunucusuz Pages demosu → frontend/dist-demo
 ```
 
 ## Proje yapısı

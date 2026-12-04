@@ -1,31 +1,53 @@
+/*
+ * RPS Arena visual language: a printed tournament programme.
+ * Warm paper, black ink, one cobalt for "you" and for action, a highlighter for what matters now,
+ * and vermilion only when time runs out. Condensed sports lettering for anything you read at a
+ * glance (scores, codes, rounds); a plain grotesque for everything you read.
+ */
 :root {
   color-scheme: light;
 
-  --color-bg: #f4f4f5;
-  --color-surface: #ffffff;
-  --color-surface-2: #f4f4f5;
-  --color-border: #e4e4e7;
-  --color-border-strong: #d4d4d8;
-  --color-text: #18181b;
-  --color-text-2: #52525b;
-  --color-text-3: #71717a;
+  --paper: #f2eee5;
+  --paper-2: #e9e3d6;
+  --sheet: #fbf9f4;
+  --ink: #16140f;
+  --ink-2: #4b463d;
+  --ink-3: #847d70;
+  --rule: #d6cebd;
+  --cobalt: #2440d8;
+  --cobalt-ink: #1a2fa6;
+  --cobalt-wash: #dfe3fa;
+  --marker: #ffd84a;
+  --vermilion: #e2401c;
+
+  /* Legacy names, still read by a few components. */
+  --color-bg: var(--paper);
+  --color-surface: var(--sheet);
+  --color-surface-2: var(--paper-2);
+  --color-border: var(--rule);
+  --color-border-strong: var(--ink);
+  --color-text: var(--ink);
+  --color-text-2: var(--ink-2);
+  --color-text-3: var(--ink-3);
   --color-on-accent: #ffffff;
-  --color-accent: #e0422b;
-  --color-accent-strong: #c2331e;
-  --color-accent-wash: #fdeeeb;
+  --color-accent: var(--cobalt);
+  --color-accent-strong: var(--cobalt-ink);
+  --color-accent-wash: var(--cobalt-wash);
   /* OBS chroma key needs this exact value. */
   --color-chroma: #00ff00;
 
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Big Shoulders Display Variable", "Big Shoulders Display", "Arial Narrow", sans-serif;
 
+  --text-2xs: 0.6875rem;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-md: 1.125rem;
   --text-lg: 1.375rem;
   --text-xl: 1.75rem;
-  --text-2xl: 2.25rem;
-  --text-big: clamp(3.5rem, 8vw + 1rem, 6rem);
+  --text-2xl: 2.5rem;
+  --text-big: clamp(3.75rem, 9vw + 1rem, 7rem);
 
   --space-2xs: 0.25rem;
   --space-xs: 0.5rem;
@@ -34,12 +56,14 @@
   --space-lg: 1.5rem;
   --space-xl: 2rem;
   --space-2xl: 3rem;
-  --gutter: clamp(1rem, 3vw, 2rem);
+  --space-3xl: 4.5rem;
+  --gutter: clamp(1rem, 3.5vw, 2.5rem);
 
-  --radius: 8px;
-  --radius-sm: 6px;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  --stroke: 1.5px;
+  --lift: 4px;
+  --radius: 2px;
 
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur: 150ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-snap: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --dur: 140ms;
 }

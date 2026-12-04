@@ -16,6 +16,7 @@ import {
   leaderboard,
   recordTournamentStats,
   STARTING_RATING,
+  statsPolicy,
   toPublicProfile
 } from "../src/tournament/stats.service.js";
 import { clearAllTimers } from "../src/tournament/timer.service.js";
@@ -139,6 +140,22 @@ describe("recordTournamentStats", () => {
     // 3 decided matches in a 4-player bracket, minus the walkover; the guest's sides don't count.
     expect(totalMatches).toBeLessThanOrEqual(4);
     expect(profiles.every((profile) => profile.tournaments === 1)).toBe(true);
+  });
+
+  it("rates bots with a profile only when the demo policy asks for it", () => {
+    for (const rateBots of [false, true]) {
+      statsPolicy.rateBots = rateBots;
+      try {
+        const context = fakeContext();
+        const lobby = lobbyWith(context, 2);
+        withProfiles(context, lobby);
+        lobby.players[1].isTest = true;
+        runTournament(context, lobby);
+        expect(context.store.profiles.size).toBe(rateBots ? 2 : 1);
+      } finally {
+        statsPolicy.rateBots = false;
+      }
+    }
   });
 
   it("drops claims when a tournament is thrown away before it finishes", () => {

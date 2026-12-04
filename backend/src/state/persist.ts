@@ -74,8 +74,9 @@ export function loadPersistedStore(store: MemoryStore, filePath = defaultDataPat
   return true;
 }
 
-export function savePersistedStore(store: MemoryStore, filePath = defaultDataPath()) {
+export function savePersistedStore(store: MemoryStore, filePath?: string) {
   if (process.env.PERSIST === "0") return;
+  filePath ??= defaultDataPath();
   mkdirSync(dirname(filePath), { recursive: true });
   const tmp = `${filePath}.tmp`;
   writeFileSync(tmp, JSON.stringify(serializeStore(store)));
@@ -84,7 +85,8 @@ export function savePersistedStore(store: MemoryStore, filePath = defaultDataPat
 
 let persistTimer: ReturnType<typeof setTimeout> | null = null;
 
-export function schedulePersist(store: MemoryStore, filePath = defaultDataPath()) {
+export function schedulePersist(store: MemoryStore, filePath?: string) {
+  // PERSIST=0 (tests, the browser demo) never touches the file system, not even to build a path.
   if (process.env.PERSIST === "0" || persistTimer) return;
   // ponytail: debounced disk writes; ceiling = 500ms of state lost on a hard crash (SIGTERM flushes).
   persistTimer = setTimeout(() => {

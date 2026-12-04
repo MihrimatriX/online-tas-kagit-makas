@@ -38,6 +38,8 @@ function PlayerApp({ initialCode }: { initialCode: string }) {
   const [muted, setMutedState] = useState(isMuted);
   const [restoring, setRestoring] = useState(() => Boolean(loadSession()));
   const toastTimer = useRef<number | undefined>(undefined);
+  // Demo only: bots to seat once the new lobby exists.
+  const pendingRivals = useRef(0);
 
   function showToast(message: string) {
     setToast(message);
@@ -74,6 +76,13 @@ function PlayerApp({ initialCode }: { initialCode: string }) {
         saveSession(payload);
         setRestoring(false);
         setSession(payload);
+        if (pendingRivals.current > 0) {
+          socket.emit("admin:addBots", { count: pendingRivals.current });
+          // Nobody else is waiting on an admin here: let rounds roll on by themselves.
+          socket.emit("admin:updateRoom", { autoAdvance: true });
+          socket.emit("lobby:ready");
+          pendingRivals.current = 0;
+        }
       },
       "session:invalid": () => reset(loadSession() ? "Önceki oturumun sona ermiş. Yeniden katılabilirsin." : undefined),
       "session:left": () => reset(),
@@ -151,7 +160,10 @@ function PlayerApp({ initialCode }: { initialCode: string }) {
           connected={connected}
           restoring={restoring}
           initialCode={initialCode}
-          onCreateLobby={(name) => socket.emit("lobby:create", { name, profile: getProfileIdentity() })}
+          onCreateLobby={(name, rivals = 0) => {
+            pendingRivals.current = rivals;
+            socket.emit("lobby:create", { name, profile: getProfileIdentity() });
+          }}
           onJoinLobby={(name, lobbyCode) => socket.emit("lobby:join", { name, lobbyCode, profile: getProfileIdentity() })}
           onJoinRandomLobby={(name) => socket.emit("lobby:joinRandom", { name, profile: getProfileIdentity() })}
         />
