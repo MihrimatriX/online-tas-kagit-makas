@@ -4,6 +4,7 @@ import { isValidMove } from "../tournament/match.service.js";
 import { createFeedEvent } from "../tournament/live-feed.service.js";
 import { handleDisconnect, syncAdminPresence, transferAdmin } from "../tournament/presence.service.js";
 import { Lobby, Player, SessionReady } from "../tournament/tournament.types.js";
+import { clientIp, lobbyCreateLimiter } from "./rate-limit.js";
 import {
   AppSocket,
   emitFeed,
@@ -19,8 +20,9 @@ const codeSchema = z.string().trim().min(3).max(8);
 const joinSchema = z.object({ name: nameSchema, lobbyCode: codeSchema });
 const nameOnlySchema = z.object({ name: nameSchema });
 const spectateSchema = z.object({ lobbyCode: codeSchema });
-const moveSchema = z.object({ matchId: z.string(), move: z.unknown().refine(isValidMove, "Geçersiz hamle") });
-const reconnectSchema = z.object({ lobbyCode: codeSchema, playerId: z.string(), reconnectToken: z.string() });
+const idSchema = z.string().min(1).max(64);
+const moveSchema = z.object({ matchId: idSchema, move: z.unknown().refine(isValidMove, "Geçersiz hamle") });
+const reconnectSchema = z.object({ lobbyCode: codeSchema, playerId: idSchema, reconnectToken: z.string().max(128) });
 
 export function registerPlayerEvents(socket: AppSocket, context: SocketContext) {
   const { store } = context;
@@ -45,6 +47,7 @@ export function registerPlayerEvents(socket: AppSocket, context: SocketContext) 
   handle(socket, "lobby:create", (payload) => {
     const { name } = nameOnlySchema.parse(payload);
     assertNotInLobby();
+    if (!lobbyCreateLimiter.take(clientIp(socket))) throw new Error("Çok fazla lobi açtın, bir dakika sonra tekrar dene");
     const { lobby, player } = store.createLobby(socket.id, name);
     enter(lobby, player);
   });

@@ -77,18 +77,22 @@ export function opponentOf(match: Match, playerId: string) {
 
 export type TimeoutAction = "random_move" | "forfeit_match";
 
+/** Missed move windows in a row before the match is handed to the opponent. */
+export const FORFEIT_AFTER_MISSES = { offline: 2, online: 3 } as const;
+
 /**
  * A player let the move clock run out. Decide whether the server plays a random move
  * for them or hands the match to their opponent.
+ *
+ * Offline players get less slack (a dropped connection rarely comes back within two
+ * windows), online-but-idle players one more. A single miss is always forgiven.
  *
  * @param missedInARow how many move windows in a row this player has now missed (1 = first miss)
  * @param isOnline     whether their socket is currently connected (bots always count as online)
  */
 export function timeoutAction(missedInARow: number, isOnline: boolean): TimeoutAction {
-  // TODO(human): pick the AFK / disconnect policy.
-  void missedInARow;
-  void isOnline;
-  return "random_move";
+  const limit = isOnline ? FORFEIT_AFTER_MISSES.online : FORFEIT_AFTER_MISSES.offline;
+  return missedInARow >= limit ? "forfeit_match" : "random_move";
 }
 
 function finishMatch(match: Match, winner: PlayerRef, status: "finished" | "walkover" = "finished") {

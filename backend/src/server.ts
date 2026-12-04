@@ -9,6 +9,7 @@ import { injectSeo, resolvePublicOrigin, seoForRequest } from "./seo.js";
 import { registerAdminEvents } from "./socket/admin.events.js";
 import { registerPlayerEvents } from "./socket/player.events.js";
 import { SocketContext } from "./socket/socket.types.js";
+import { clientIp, ConnectionCounter, lobbyCreateLimiter, limits } from "./socket/rate-limit.js";
 import { MemoryStore } from "./state/memory-store.js";
 import { loadPersistedStore, savePersistedStore } from "./state/persist.js";
 import { restoreAfterBoot, sweepIdleLobbies } from "./tournament/presence.service.js";
@@ -21,7 +22,16 @@ const SWEEP_INTERVAL_MS = 10 * 60 * 1000;
 
 const app = express();
 app.disable("x-powered-by");
+if (process.env.TRUST_PROXY === "1") app.set("trust proxy", true);
 app.use(cors({ origin: corsOrigin }));
+app.use((_req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Cross-Origin-Opener-Policy": "same-origin"
+  });
+  next();
+});
 
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
@@ -74,6 +84,14 @@ if (process.env.SERVE_FRONTEND === "1" && existsSync(frontendDist)) {
   });
 }
 
+const connections = new ConnectionCounter(limits.maxConnectionsPerIp);
+io.use((socket, next) => {
+  const ip = clientIp(socket);
+  if (!connections.tryAcquire(ip)) return next(new Error("Bu adresten çok fazla bağlantı var"));
+  socket.once("disconnect", () => connections.release(ip));
+  next();
+});
+
 io.on("connection", (socket) => {
   registerPlayerEvents(socket, context);
   registerAdminEvents(socket, context);
@@ -82,6 +100,7 @@ io.on("connection", (socket) => {
 httpServer.listen(port, host, () => {
   restoreAfterBoot(context);
   setInterval(() => sweepIdleLobbies(context), SWEEP_INTERVAL_MS).unref();
+  setInterval(() => lobbyCreateLimiter.sweep(), 60_000).unref();
   console.log(`RPS Arena listening on http://${host}:${port}`);
 });
 
