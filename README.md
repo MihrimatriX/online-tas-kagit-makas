@@ -15,6 +15,8 @@ Gerçek zamanlı, eleme usulü taş-kağıt-makas turnuvası. React, Node.js ve 
 - Yönetici kura çekip bozabilir, turnuvayı başlatıp duraklatabilir, sonraki tura geçebilir, kazanan atayabilir, maçı baştan başlatabilir, oyuncu çıkarabilir ve aynı lobiyle yeni turnuva açabilir.
 - 1-2 saniyede hamle yapan test botları, canlı tablo, olay akışı ve podyum var.
 - Giriş gerektirmeyen OBS overlay: `/overlay/KOD` (yeşil fon için `?chroma=1`).
+- Süresi dolan oyuncu için sistem hamle atar. Çevrimdışı oyuncu 2, çevrimiçi ama hareketsiz oyuncu 3 kez üst üste kaçırırsa maçı kaybeder.
+- Socket başına ve IP başına rate limit, IP başına bağlantı sınırı var.
 - Sekme kapansa bile oyuncu yeniden bağlanır. Yönetici düşerse 30 sn sonra yetki başkasına geçer. `Ayrıl` ile turnuvadan çekilinebilir.
 - Durum diske yazılır (`DATA_FILE`). Restart sonrası saatler yeniden kurulur, SIGTERM gelince dosya hemen yazılır. 3 saat boyunca kimsenin girmediği lobiler silinir.
 
@@ -76,6 +78,10 @@ frontend/src/
 | `PERSIST`         | `0` ise diske yazmaz                      | açık                |
 | `PUBLIC_ORIGIN`   | Canonical / Open Graph origin             | istek başlıkları    |
 | `VITE_SOCKET_URL` | Build-time socket URL (boşsa same-origin) | boş                 |
+| `TRUST_PROXY`     | `1` ise IP için `X-Forwarded-For` kullanılır (reverse proxy arkasında açın) | kapalı |
+| `MAX_CONNECTIONS_PER_IP` | IP başına eşzamanlı socket | `20` |
+| `RATE_EVENT_BURST` / `RATE_EVENT_PER_SECOND` | Socket başına event limiti (token bucket) | `20` / `10` |
+| `RATE_LOBBY_BURST` / `RATE_LOBBY_PER_MINUTE` | IP başına lobi açma limiti | `5` / `1` |
 
 ## Tipik turnuva akışı
 

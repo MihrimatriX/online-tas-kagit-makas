@@ -4,6 +4,7 @@ import { MemoryStore } from "../state/memory-store.js";
 import { schedulePersist } from "../state/persist.js";
 import { nowIso } from "../tournament/bracket.service.js";
 import { ActivityFeedEvent, Lobby } from "../tournament/tournament.types.js";
+import { limits, TokenBucket } from "./rate-limit.js";
 
 export interface SocketContext {
   io: Server;
@@ -44,9 +45,23 @@ export function emitError(socket: AppSocket, error: unknown) {
   socket.emit("app:error", { message });
 }
 
-/** Registers a handler whose thrown errors go back to the caller as `app:error`. */
+export const RATE_LIMIT_MESSAGE = "Çok hızlı istek gönderiyorsun, biraz yavaşla";
+
+function eventBucket(socket: AppSocket): TokenBucket {
+  socket.data.eventBucket ??= new TokenBucket(limits.eventBurst, limits.eventPerSecond);
+  return socket.data.eventBucket as TokenBucket;
+}
+
+/**
+ * Registers a handler whose thrown errors go back to the caller as `app:error`.
+ * Every event draws from the socket's token bucket; over the limit it is dropped.
+ */
 export function handle(socket: AppSocket, event: string, handler: (payload: unknown) => void) {
   socket.on(event, (payload: unknown) => {
+    if (!eventBucket(socket).take()) {
+      socket.emit("app:error", { message: RATE_LIMIT_MESSAGE });
+      return;
+    }
     try {
       handler(payload);
     } catch (error) {

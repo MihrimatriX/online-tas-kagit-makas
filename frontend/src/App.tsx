@@ -93,7 +93,11 @@ function PlayerApp({ initialCode }: { initialCode: string }) {
         setTab("arena");
         soundWin();
       },
-      "app:error": ({ message }: { message: string }) => showToast(message)
+      "app:error": ({ message }: { message: string }) => showToast(message),
+      // Server-side refusals (e.g. too many connections from one address); plain network retries stay silent.
+      connect_error: (error: Error) => {
+        if (error.message.includes("bağlantı")) showToast(error.message);
+      }
     };
 
     for (const [event, handler] of Object.entries(handlers)) socket.on(event, handler);

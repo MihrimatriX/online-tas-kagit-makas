@@ -27,9 +27,10 @@ import {
   SocketContext
 } from "./socket.types.js";
 
-const matchSchema = z.object({ matchId: z.string() });
-const assignSchema = z.object({ matchId: z.string(), winnerId: z.string() });
-const playerSchema = z.object({ playerId: z.string() });
+const idSchema = z.string().min(1).max(64);
+const matchSchema = z.object({ matchId: idSchema });
+const assignSchema = z.object({ matchId: idSchema, winnerId: idSchema });
+const playerSchema = z.object({ playerId: idSchema });
 const botsSchema = z.object({ count: z.number().int().min(1).max(63).default(1) });
 const roomSchema = z
   .object({
