@@ -1,53 +1,55 @@
 /*
- * RPS Arena visual language: a printed tournament programme.
- * Warm paper, black ink, one cobalt for "you" and for action, a highlighter for what matters now,
- * and vermilion only when time runs out. Condensed sports lettering for anything you read at a
- * glance (scores, codes, rounds); a plain grotesque for everything you read.
+ * RPS Arena visual language: a tournament drawn in a school notebook.
+ * Squared paper, blue-black pen for text, blue pen for you, red pen for the rival and for time
+ * running out, a yellow highlighter for what matters now, and tape for things pinned to the page.
+ * Edges are drawn by hand (uneven radii), cards sit a little crooked, nothing is perfectly square.
  */
 :root {
   color-scheme: light;
 
-  --paper: #f2eee5;
-  --paper-2: #e9e3d6;
-  --sheet: #fbf9f4;
-  --ink: #16140f;
-  --ink-2: #4b463d;
-  --ink-3: #847d70;
-  --rule: #d6cebd;
-  --cobalt: #2440d8;
-  --cobalt-ink: #1a2fa6;
-  --cobalt-wash: #dfe3fa;
-  --marker: #ffd84a;
-  --vermilion: #e2401c;
+  --paper: #fdfbf4;
+  --grid: #e2eaf6;
+  --margin: #f2a7a2;
+  --sheet: #ffffff;
+  --ink: #1d2a44;
+  --ink-2: #4a5878;
+  --ink-3: #8a97b1;
+  --rule: #cfd8e8;
+  --blue: #2b59c3;
+  --blue-wash: #e6edfb;
+  --red: #d6453d;
+  --red-wash: #fbe9e7;
+  --marker: #f7c948;
+  --marker-soft: #fdf0bf;
+  --tape: rgb(247 201 72 / 0.55);
 
   /* Legacy names, still read by a few components. */
   --color-bg: var(--paper);
   --color-surface: var(--sheet);
-  --color-surface-2: var(--paper-2);
+  --color-surface-2: var(--blue-wash);
   --color-border: var(--rule);
   --color-border-strong: var(--ink);
   --color-text: var(--ink);
   --color-text-2: var(--ink-2);
   --color-text-3: var(--ink-3);
   --color-on-accent: #ffffff;
-  --color-accent: var(--cobalt);
-  --color-accent-strong: var(--cobalt-ink);
-  --color-accent-wash: var(--cobalt-wash);
+  --color-accent: var(--blue);
+  --color-accent-strong: var(--blue);
+  --color-accent-wash: var(--blue-wash);
   /* OBS chroma key needs this exact value. */
   --color-chroma: #00ff00;
 
-  --font: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Big Shoulders Display Variable", "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --font: "Patrick Hand", "Comic Neue", "Segoe Print", ui-rounded, system-ui, sans-serif;
+  --font-display: "Caveat Brush", "Patrick Hand", "Segoe Print", cursive;
 
-  --text-2xs: 0.6875rem;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-md: 1.125rem;
-  --text-lg: 1.375rem;
-  --text-xl: 1.75rem;
-  --text-2xl: 2.5rem;
-  --text-big: clamp(3.75rem, 9vw + 1rem, 7rem);
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-md: 1.25rem;
+  --text-lg: 1.5rem;
+  --text-xl: 2rem;
+  --text-2xl: 2.75rem;
+  --text-big: clamp(4rem, 9vw + 1rem, 7rem);
 
   --space-2xs: 0.25rem;
   --space-xs: 0.5rem;
@@ -56,12 +58,15 @@
   --space-lg: 1.5rem;
   --space-xl: 2rem;
   --space-2xl: 3rem;
-  --space-3xl: 4.5rem;
   --gutter: clamp(1rem, 3.5vw, 2.5rem);
 
-  --stroke: 1.5px;
-  --lift: 4px;
-  --radius: 2px;
+  --pen: 2.5px;
+  --sq: 26px;
+  /* Hand-drawn outlines: uneven elliptical corners read as a pen line, not a CSS box. */
+  --wobble: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --wobble-2: 15px 255px 15px 225px / 225px 15px 255px 15px;
+  --wobble-3: 125px 10px 20px 185px / 25px 205px 205px 25px;
+  --drop: 3px 4px 0 var(--ink);
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-snap: cubic-bezier(0.3, 1.5, 0.5, 1);

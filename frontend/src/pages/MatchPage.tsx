@@ -54,8 +54,12 @@ export function MatchPage({ match, playerId, settings, onMove }: MatchPageProps)
         <div className="score__side">
           <span className="score__who">Sen</span>
           <span className="score__name">{me.name}</span>
+          <Tally count={me.score} />
         </div>
         <p className="score__nums" aria-live="polite">
+          <svg aria-hidden="true" className="score__ring" preserveAspectRatio="none" viewBox="0 0 200 100">
+            <path d="M28 18C60 2 150 4 182 26c20 16 12 52-26 64-44 12-118 8-140-16C-4 50 6 26 44 12 70 4 112 2 138 8" />
+          </svg>
           <span className="score__num is-me" key={`me-${me.score}`}>
             {me.score}
           </span>
@@ -67,6 +71,7 @@ export function MatchPage({ match, playerId, settings, onMove }: MatchPageProps)
         <div className="score__side score__side--right">
           <span className="score__who">Rakip</span>
           <span className="score__name">{opponent.name}</span>
+          <Tally count={opponent.score} />
         </div>
       </section>
 
@@ -100,6 +105,7 @@ export function MatchPage({ match, playerId, settings, onMove }: MatchPageProps)
                 onClick={() => choose(move)}
                 type="button"
               >
+                <span className="tape" aria-hidden="true" />
                 <span className="move__key" aria-hidden="true">
                   {index + 1}
                 </span>
@@ -151,6 +157,15 @@ function Reveal({ round, isP1, myId, nextInMs }: { round: MatchRound; isP1: bool
         <span>Rakip · {moveLabels[theirs]}</span>
       </div>
     </section>
+  );
+}
+
+/** Points as tally marks, the way you keep score on paper. */
+function Tally({ count }: { count: number }) {
+  return (
+    <span aria-hidden="true" className="tally">
+      {"|".repeat(count) || "\u00a0"}
+    </span>
   );
 }
 
