@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { MemoryStore } from "./memory-store.js";
-import type { ActivityFeedEvent, AdminAction, Lobby, Match, Tournament } from "../tournament/tournament.types.js";
+import type { ActivityFeedEvent, AdminAction, Lobby, Match, Profile, Tournament } from "../tournament/tournament.types.js";
+import type { SeededClaim } from "../tournament/stats.service.js";
 import { normalizeRoomSettings } from "../tournament/tournament.types.js";
 
 export interface PersistedState {
@@ -11,6 +12,9 @@ export interface PersistedState {
   matches: Match[];
   feeds: [string, ActivityFeedEvent[]][];
   adminActions: [string, AdminAction[]][];
+  /** Added with player stats; older files have neither. */
+  profiles?: Profile[];
+  profileClaims?: [string, Record<string, SeededClaim>][];
 }
 
 export function defaultDataPath() {
@@ -24,7 +28,9 @@ export function serializeStore(store: MemoryStore): PersistedState {
     tournaments: Array.from(store.tournaments.values()),
     matches: Array.from(store.matches.values()).map(stripClocks),
     feeds: Array.from(store.feedByLobby.entries()),
-    adminActions: Array.from(store.adminActionsByTournament.entries())
+    adminActions: Array.from(store.adminActionsByTournament.entries()),
+    profiles: Array.from(store.profiles.values()),
+    profileClaims: Array.from(store.profileClaims.entries())
   };
 }
 
@@ -37,6 +43,8 @@ export function hydrateStore(store: MemoryStore, data: PersistedState) {
   store.feedByLobby.clear();
   store.adminActionsByTournament.clear();
   store.sessions.clear();
+  store.profiles.clear();
+  store.profileClaims.clear();
 
   const now = new Date().toISOString();
   for (const lobby of data.lobbies) {
@@ -52,6 +60,10 @@ export function hydrateStore(store: MemoryStore, data: PersistedState) {
   for (const match of data.matches) store.matches.set(match.id, stripClocks(match));
   for (const [lobbyId, events] of data.feeds) store.feedByLobby.set(lobbyId, events);
   for (const [tournamentId, actions] of data.adminActions) store.adminActionsByTournament.set(tournamentId, actions);
+  for (const profile of data.profiles ?? []) store.profiles.set(profile.id, profile);
+  for (const [tournamentId, claims] of data.profileClaims ?? []) {
+    if (store.tournaments.has(tournamentId)) store.profileClaims.set(tournamentId, claims);
+  }
 }
 
 export function loadPersistedStore(store: MemoryStore, filePath = defaultDataPath()) {

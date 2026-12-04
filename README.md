@@ -17,6 +17,7 @@ Gerçek zamanlı, eleme usulü taş-kağıt-makas turnuvası. React, Node.js ve 
 - Giriş gerektirmeyen OBS overlay: `/overlay/KOD` (yeşil fon için `?chroma=1`).
 - Süresi dolan oyuncu için sistem hamle atar. Çevrimdışı oyuncu 2, çevrimiçi ama hareketsiz oyuncu 3 kez üst üste kaçırırsa maçı kaybeder.
 - Socket başına ve IP başına rate limit, IP başına bağlantı sınırı var.
+- Hesapsız oyuncu istatistikleri ve liderlik tablosu: tarayıcı anonim bir profil kimliği tutar. Biten her turnuva sonrası galibiyet, raunt, şampiyonluk ve Elo puanı (başlangıç 1000, K=32) güncellenir. Hükmen ve BYE maçları sayılmaz. `GET /api/leaderboard`, `GET /api/profiles/:id`.
 - Sekme kapansa bile oyuncu yeniden bağlanır. Yönetici düşerse 30 sn sonra yetki başkasına geçer. `Ayrıl` ile turnuvadan çekilinebilir.
 - Durum diske yazılır (`DATA_FILE`). Restart sonrası saatler yeniden kurulur, SIGTERM gelince dosya hemen yazılır. 3 saat boyunca kimsenin girmediği lobiler silinir.
 

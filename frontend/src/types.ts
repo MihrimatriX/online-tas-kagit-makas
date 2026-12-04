@@ -7,6 +7,7 @@ export type {
   Move,
   PhaseBracketSnapshot,
   PlayerRef,
+  PublicProfile,
   PublicLobby as Lobby,
   PublicPlayer as Player,
   RoomSettings,

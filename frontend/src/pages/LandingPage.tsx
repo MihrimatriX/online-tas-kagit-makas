@@ -1,4 +1,5 @@
 import { FormEvent, useState } from "react";
+import { Leaderboard } from "../components/stats/Leaderboard";
 
 interface LandingPageProps {
   initialCode?: string;
@@ -94,6 +95,7 @@ export function LandingPage({ initialCode = "", connected, restoring, onCreateLo
           </p>
         </form>
       </div>
+      <Leaderboard />
     </main>
   );
 }
