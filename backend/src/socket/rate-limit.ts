@@ -1,4 +1,5 @@
 import type { Socket } from "socket.io";
+import { config } from "../config.js";
 
 /**
  * Token bucket: `capacity` events in a burst, refilled at `refillPerSecond`.
@@ -84,7 +85,7 @@ export class ConnectionCounter {
  * Client IP for limits. `x-forwarded-for` is only trusted when TRUST_PROXY=1,
  * otherwise any client could pick its own key and dodge the limits.
  */
-export function clientIp(socket: Pick<Socket, "handshake">, trustProxy = process.env.TRUST_PROXY === "1") {
+export function clientIp(socket: Pick<Socket, "handshake">, trustProxy = config.trustProxy) {
   if (trustProxy) {
     const forwarded = socket.handshake.headers["x-forwarded-for"];
     const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0]?.trim();
@@ -93,19 +94,6 @@ export function clientIp(socket: Pick<Socket, "handshake">, trustProxy = process
   return socket.handshake.address;
 }
 
-const envInt = (name: string, fallback: number) => {
-  const value = Number(process.env[name]);
-  return Number.isFinite(value) && value > 0 ? value : fallback;
-};
-
-export const limits = {
-  /** Any socket event: burst of 20, then 10 per second. */
-  eventBurst: envInt("RATE_EVENT_BURST", 20),
-  eventPerSecond: envInt("RATE_EVENT_PER_SECOND", 10),
-  /** Lobby creation per IP: burst of 5, then one a minute. */
-  lobbyBurst: envInt("RATE_LOBBY_BURST", 5),
-  lobbyPerMinute: envInt("RATE_LOBBY_PER_MINUTE", 1),
-  maxConnectionsPerIp: envInt("MAX_CONNECTIONS_PER_IP", 20)
-};
+export const limits = config.limits;
 
 export const lobbyCreateLimiter = new KeyedRateLimiter(limits.lobbyBurst, limits.lobbyPerMinute / 60);

@@ -1,7 +1,8 @@
 services:
   tmk:
     build: .
-    image: rps-arena:latest
+    # Set IMAGE to pull a prebuilt image instead (e.g. ghcr.io/mihrimatrix/online-tas-kagit-makas:latest).
+    image: ${IMAGE:-rps-arena:latest}
     container_name: afu-rps-arena
     ports:
       - "${PORT:-4000}:4000"
@@ -9,11 +10,15 @@ services:
       PORT: 4000
       HOST: 0.0.0.0
       SERVE_FRONTEND: "1"
-      FRONTEND_ORIGIN: "*"
       DATA_FILE: /data/store.json
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-*}
+      # Behind the reverse proxy on proxy-network: set these in .env for production.
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
     volumes:
       - tmk-data:/data
     restart: unless-stopped
+    stop_grace_period: 10s
     networks:
       - proxy-network
 
