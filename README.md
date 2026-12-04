@@ -42,7 +42,7 @@ npm run dev
 
 ```bash
 npm run typecheck
-npm run self-check   # turnuva akışı, kopma/ayrılma, persist, SEO kaçışları
+npm test             # Vitest: maç kuralları, tablo, turnuva akışı, persist, SEO kaçışları
 npm run build
 ```
 
