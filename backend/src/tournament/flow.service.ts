@@ -1,3 +1,4 @@
+import { captureClaims, recordTournamentStats } from "./stats.service.js";
 import { createAdminAction } from "./admin.service.js";
 import {
   buildTournamentPhases,
@@ -239,6 +240,7 @@ function crownChampion(
   tournament.champion = champion;
   tournament.status = "finished";
   lobby.status = "finished";
+  recordTournamentStats(context.store, tournament);
 
   log(context, tournament, "CHAMPION_CROWNED", { playerId: champion.id });
   emitFeed(context, tournamentWinnerEvent(lobby.id, champion));
@@ -274,6 +276,7 @@ export function seedTournament(context: SocketContext, lobby: Lobby, options: { 
   const matches = createInitialPhaseMatches(lobby.players, firstPhase, tournament.id);
   firstPhase.matchIds = matches.map((match) => match.id);
   context.store.tournaments.set(tournament.id, tournament);
+  context.store.profileClaims.set(tournament.id, captureClaims(lobby.players));
   matches.forEach((match) => context.store.matches.set(match.id, match));
   lobby.tournamentId = tournament.id;
 

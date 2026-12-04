@@ -56,10 +56,41 @@ export interface Player {
   isEliminated: boolean;
   connectionStatus: "online" | "offline";
   createdAt: string;
+  /** Browser-held profile this player plays under; server-only, never sent to clients. */
+  profile?: ProfileClaim;
 }
 
 /** What other clients may see about a player. */
-export type PublicPlayer = Omit<Player, "socketId" | "reconnectToken">;
+export type PublicPlayer = Omit<Player, "socketId" | "reconnectToken" | "profile">;
+
+/** A player's proven link to a profile: the id plus a hash of the browser's secret. */
+export interface ProfileClaim {
+  id: string;
+  secretHash: string;
+}
+
+/** Long-lived stats for an anonymous browser identity, kept across lobbies. */
+export interface Profile {
+  id: string;
+  secretHash: string;
+  name: string;
+  rating: number;
+  matches: number;
+  wins: number;
+  losses: number;
+  roundsWon: number;
+  roundsLost: number;
+  tournaments: number;
+  championships: number;
+  moves: Record<Move, number>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type PublicProfile = Omit<Profile, "secretHash" | "moves" | "createdAt"> & {
+  winRate: number;
+  favoriteMove: Move | null;
+};
 
 export interface RoomSettings {
   winningScore: number;
@@ -127,6 +158,8 @@ export interface Tournament {
   currentPhaseKey: TournamentPhaseKey;
   phases: TournamentPhase[];
   champion: PlayerRef | null;
+  /** Set once the finished tournament has been written into player profiles. */
+  statsRecorded?: boolean;
   createdAt: string;
   updatedAt: string;
 }

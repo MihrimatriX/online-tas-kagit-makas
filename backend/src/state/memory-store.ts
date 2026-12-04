@@ -5,12 +5,14 @@ import {
   Lobby,
   Match,
   Player,
+  Profile,
   Tournament,
   TournamentSnapshot,
   defaultRoomSettings,
   normalizeRoomSettings
 } from "../tournament/tournament.types.js";
 import { buildBracketSnapshot, createId, nowIso } from "../tournament/bracket.service.js";
+import type { SeededClaim } from "../tournament/stats.service.js";
 
 const RANDOM_LOBBY_CAPACITY = 8;
 const MAX_LOBBY_PLAYERS = 64;
@@ -33,6 +35,10 @@ export class MemoryStore {
   readonly feedByLobby = new Map<string, ActivityFeedEvent[]>();
   readonly adminActionsByTournament = new Map<string, AdminAction[]>();
   readonly sessions = new Map<string, ClientSession>();
+  /** Browser identities and their stats; they outlive lobbies. */
+  readonly profiles = new Map<string, Profile>();
+  /** tournamentId → playerId → profile claim, captured at seeding. */
+  readonly profileClaims = new Map<string, Record<string, SeededClaim>>();
 
   getSession(socketId: string) {
     let session = this.sessions.get(socketId);
@@ -201,6 +207,7 @@ export class MemoryStore {
     for (const phase of tournament.phases) phase.matchIds.forEach((matchId) => this.matches.delete(matchId));
     this.tournaments.delete(tournamentId);
     this.adminActionsByTournament.delete(tournamentId);
+    this.profileClaims.delete(tournamentId);
     const lobby = this.lobbies.get(tournament.lobbyId);
     if (lobby?.tournamentId === tournamentId) lobby.tournamentId = null;
   }
@@ -261,7 +268,7 @@ export class MemoryStore {
     return {
       lobby: {
         ...lobby,
-        players: lobby.players.map(({ reconnectToken: _token, socketId: _socket, ...player }) => player)
+        players: lobby.players.map(({ reconnectToken: _token, socketId: _socket, profile: _profile, ...player }) => player)
       },
       tournament,
       bracket,

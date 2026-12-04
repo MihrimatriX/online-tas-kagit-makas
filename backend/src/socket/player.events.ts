@@ -2,6 +2,7 @@ import { z } from "zod";
 import { forfeitPlayer, processMove } from "../tournament/flow.service.js";
 import { isValidMove } from "../tournament/match.service.js";
 import { createFeedEvent } from "../tournament/live-feed.service.js";
+import { claimProfile } from "../tournament/stats.service.js";
 import { handleDisconnect, syncAdminPresence, transferAdmin } from "../tournament/presence.service.js";
 import { Lobby, Player, SessionReady } from "../tournament/tournament.types.js";
 import { clientIp, lobbyCreateLimiter } from "./rate-limit.js";
@@ -17,8 +18,10 @@ import {
 
 const nameSchema = z.string().trim().min(1).max(18);
 const codeSchema = z.string().trim().min(3).max(8);
-const joinSchema = z.object({ name: nameSchema, lobbyCode: codeSchema });
-const nameOnlySchema = z.object({ name: nameSchema });
+/** Optional browser identity for stats; a bad one is ignored rather than failing the join. */
+const profileSchema = z.object({ id: z.uuid(), secret: z.string().min(16).max(128) }).optional().catch(undefined);
+const joinSchema = z.object({ name: nameSchema, lobbyCode: codeSchema, profile: profileSchema });
+const nameOnlySchema = z.object({ name: nameSchema, profile: profileSchema });
 const spectateSchema = z.object({ lobbyCode: codeSchema });
 const idSchema = z.string().min(1).max(64);
 const moveSchema = z.object({ matchId: idSchema, move: z.unknown().refine(isValidMove, "Geçersiz hamle") });
@@ -26,6 +29,11 @@ const reconnectSchema = z.object({ lobbyCode: codeSchema, playerId: idSchema, re
 
 export function registerPlayerEvents(socket: AppSocket, context: SocketContext) {
   const { store } = context;
+
+  const attachProfile = (player: Player, profile: z.infer<typeof profileSchema>) => {
+    const claim = profile ? claimProfile(store, profile.id, profile.secret) : null;
+    if (claim) player.profile = claim;
+  };
 
   const enter = (lobby: Lobby, player: Player) => {
     socket.join(lobbyRoom(lobby.id));
@@ -45,25 +53,28 @@ export function registerPlayerEvents(socket: AppSocket, context: SocketContext) 
   };
 
   handle(socket, "lobby:create", (payload) => {
-    const { name } = nameOnlySchema.parse(payload);
+    const { name, profile } = nameOnlySchema.parse(payload);
     assertNotInLobby();
     if (!lobbyCreateLimiter.take(clientIp(socket))) throw new Error("Çok fazla lobi açtın, bir dakika sonra tekrar dene");
     const { lobby, player } = store.createLobby(socket.id, name);
+    attachProfile(player, profile);
     enter(lobby, player);
   });
 
   handle(socket, "lobby:join", (payload) => {
-    const { name, lobbyCode } = joinSchema.parse(payload);
+    const { name, lobbyCode, profile } = joinSchema.parse(payload);
     assertNotInLobby();
     const { lobby, player } = store.joinLobby(socket.id, lobbyCode, name);
+    attachProfile(player, profile);
     emitFeed(context, createFeedEvent(lobby.id, "admin_action", `${player.name} lobiye katıldı.`));
     enter(lobby, player);
   });
 
   handle(socket, "lobby:joinRandom", (payload) => {
-    const { name } = nameOnlySchema.parse(payload);
+    const { name, profile } = nameOnlySchema.parse(payload);
     assertNotInLobby();
     const { lobby, player } = store.joinRandomLobby(socket.id, name);
+    attachProfile(player, profile);
     enter(lobby, player);
   });
 

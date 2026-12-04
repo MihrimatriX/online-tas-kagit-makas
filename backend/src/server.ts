@@ -13,6 +13,7 @@ import { SocketContext } from "./socket/socket.types.js";
 import { clientIp, ConnectionCounter, lobbyCreateLimiter, limits } from "./socket/rate-limit.js";
 import { MemoryStore } from "./state/memory-store.js";
 import { loadPersistedStore, savePersistedStore } from "./state/persist.js";
+import { LEADERBOARD_MIN_MATCHES, leaderboard, toPublicProfile } from "./tournament/stats.service.js";
 import { restoreAfterBoot, sweepIdleLobbies } from "./tournament/presence.service.js";
 
 const { port, host } = config;
@@ -48,6 +49,17 @@ try {
 }
 
 const context: SocketContext = { io, store };
+
+app.get("/api/leaderboard", (req, res) => {
+  const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
+  res.set("Cache-Control", "no-store").json({ players: leaderboard(store, limit), minMatches: LEADERBOARD_MIN_MATCHES });
+});
+
+app.get("/api/profiles/:id", (req, res) => {
+  const profile = store.profiles.get(req.params.id);
+  if (!profile) return void res.status(404).json({ error: "Profil bulunamadı" });
+  res.set("Cache-Control", "no-store").json(toPublicProfile(profile));
+});
 
 app.get("/health", (_req, res) => {
   res.json({ ok: true, version: config.version, uptime: Math.round(process.uptime()), lobbies: store.lobbies.size });

@@ -8,6 +8,7 @@ import { syncServerClock } from "./lib/clock";
 import { copyText, joinUrl, overlayUrl, readRoute } from "./lib/format";
 import { applyClientSeo } from "./lib/seo";
 import { clearSession, loadSession, saveSession } from "./lib/session";
+import { getProfileIdentity } from "./lib/profile";
 import { socket } from "./lib/socket";
 import { isMuted, setMuted, soundAssigned, soundLose, soundReveal, soundWin } from "./lib/sound";
 import { AdminNextStep, AdminPage, SendCommand } from "./pages/AdminPage";
@@ -150,9 +151,9 @@ function PlayerApp({ initialCode }: { initialCode: string }) {
           connected={connected}
           restoring={restoring}
           initialCode={initialCode}
-          onCreateLobby={(name) => socket.emit("lobby:create", { name })}
-          onJoinLobby={(name, lobbyCode) => socket.emit("lobby:join", { name, lobbyCode })}
-          onJoinRandomLobby={(name) => socket.emit("lobby:joinRandom", { name })}
+          onCreateLobby={(name) => socket.emit("lobby:create", { name, profile: getProfileIdentity() })}
+          onJoinLobby={(name, lobbyCode) => socket.emit("lobby:join", { name, lobbyCode, profile: getProfileIdentity() })}
+          onJoinRandomLobby={(name) => socket.emit("lobby:joinRandom", { name, profile: getProfileIdentity() })}
         />
         <Toast message={toast} />
       </>
