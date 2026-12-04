@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { moveLabels } from "../../lib/format";
 import { peekProfileId } from "../../lib/profile";
-import { socketUrl } from "../../lib/socket";
+import { getJson } from "../../lib/transport";
 import type { PublicProfile } from "../../types";
 
 interface LeaderboardResponse {
@@ -13,13 +13,6 @@ type State =
   | { status: "loading" }
   | { status: "error" }
   | { status: "ready"; board: LeaderboardResponse; me: PublicProfile | null };
-
-async function getJson<T>(path: string): Promise<T | null> {
-  const response = await fetch(`${socketUrl}${path}`);
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(String(response.status));
-  return (await response.json()) as T;
-}
 
 export function Leaderboard() {
   const [state, setState] = useState<State>({ status: "loading" });

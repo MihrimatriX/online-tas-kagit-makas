@@ -2,10 +2,10 @@
   "name": "RPS Arena",
   "short_name": "RPS Arena",
   "description": "Gerçek zamanlı, eleme usulü taş kağıt makas turnuvası. Lobi kur, koda katıl, şampiyon ol.",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#f2eee5",
+  "theme_color": "#16140f",
   "lang": "tr",
   "icons": [
     {

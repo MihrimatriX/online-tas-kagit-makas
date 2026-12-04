@@ -1,3 +1,4 @@
+import { BASE_PATH } from "./env";
 import { ActivityFeedEvent, AdminAction, Move } from "../types";
 
 export const moveLabels: Record<Move, string> = {
@@ -65,15 +66,18 @@ export function adminActionLabel(type: AdminAction["actionType"]) {
 }
 
 export function joinUrl(code: string) {
-  return `${window.location.origin}/?code=${code}`;
+  return `${window.location.origin}${BASE_PATH}?code=${code}`;
 }
 
 export function overlayUrl(code: string, chroma = false) {
-  return `${window.location.origin}/overlay/${code}${chroma ? "?chroma=1" : ""}`;
+  return `${window.location.origin}${BASE_PATH}overlay/${code}${chroma ? "?chroma=1" : ""}`;
 }
 
 export function readRoute() {
-  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  const inBase = window.location.pathname.startsWith(BASE_PATH)
+    ? `/${window.location.pathname.slice(BASE_PATH.length)}`
+    : window.location.pathname;
+  const path = inBase.replace(/\/+$/, "") || "/";
   const params = new URLSearchParams(window.location.search);
   const overlay = path.match(/^\/overlay\/([^/]+)$/i);
   return {

@@ -56,9 +56,13 @@ export function MatchPage({ match, playerId, settings, onMove }: MatchPageProps)
           <span className="score__name">{me.name}</span>
         </div>
         <p className="score__nums" aria-live="polite">
-          <span>{me.score}</span>
-          <span className="score__dash">–</span>
-          <span>{opponent.score}</span>
+          <span className="score__num is-me" key={`me-${me.score}`}>
+            {me.score}
+          </span>
+          <span className="score__dash">:</span>
+          <span className="score__num" key={`op-${opponent.score}`}>
+            {opponent.score}
+          </span>
         </p>
         <div className="score__side score__side--right">
           <span className="score__who">Rakip</span>
@@ -134,17 +138,17 @@ function Reveal({ round, isP1, myId, nextInMs }: { round: MatchRound; isP1: bool
   const outcome = roundOutcome(round, myId);
   return (
     <section className={`reveal is-${outcome}`} aria-live="assertive">
-      <div className="reveal__hand">
+      <div className="reveal__hand reveal__hand--mine">
         <MoveIcon move={mine} size={88} />
-        <span>{moveLabels[mine]}</span>
+        <span>Sen · {moveLabels[mine]}</span>
       </div>
       <div className="reveal__verdict">
-        <strong>{outcome === "win" ? "Round senin" : outcome === "loss" ? "Round rakibin" : "Berabere"}</strong>
-        <span>Sıradaki round {Math.ceil(nextInMs / 1000)} sn</span>
+        <strong>{outcome === "win" ? "Senin" : outcome === "loss" ? "Rakibin" : "Berabere"}</strong>
+        <span>Round {round.roundNumber} · sıradaki {Math.ceil(nextInMs / 1000)} sn</span>
       </div>
-      <div className="reveal__hand">
+      <div className="reveal__hand reveal__hand--theirs">
         <MoveIcon move={theirs} size={88} />
-        <span>{moveLabels[theirs]}</span>
+        <span>Rakip · {moveLabels[theirs]}</span>
       </div>
     </section>
   );

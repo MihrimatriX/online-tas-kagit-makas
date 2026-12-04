@@ -31,3 +31,4 @@ Thumbs.db
 # Docker / tooling leftovers
 *.tmp
 .cache/
+frontend/dist-demo

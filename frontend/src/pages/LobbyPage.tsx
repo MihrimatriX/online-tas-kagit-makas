@@ -1,4 +1,5 @@
 import { Check, Copy, Link2, X } from "lucide-react";
+import { IS_DEMO } from "../lib/env";
 import { Lobby } from "../types";
 
 interface LobbyPageProps {
@@ -21,6 +22,9 @@ export function LobbyPage({ lobby, playerId, isAdmin, onReady, onCopyCode, onCop
       <section className="lobby__code card" aria-label="Lobi kodu">
         <span className="field__label">Lobi kodu</span>
         <p className="code-mega">{lobby.code}</p>
+        {IS_DEMO ? (
+          <p className="section-note">Demo lobisi bu tarayıcıda yaşıyor; davet linki yerine rakiplerin botlar.</p>
+        ) : (
         <div className="button-row">
           <button className="btn" onClick={onCopyCode} type="button">
             <Copy size={16} aria-hidden="true" />
@@ -31,6 +35,7 @@ export function LobbyPage({ lobby, playerId, isAdmin, onReady, onCopyCode, onCop
             Davet linki
           </button>
         </div>
+        )}
         <dl className="rules">
           <div>
             <dt>Maç</dt>
