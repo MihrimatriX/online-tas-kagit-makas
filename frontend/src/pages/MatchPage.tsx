@@ -21,12 +21,17 @@ export function MatchPage({ match, playerId, settings, onMove }: MatchPageProps)
   const opponent = isP1 ? match.player2 : match.player1;
   const counting = countdownMs > 0;
   const revealing = counting && match.rounds.length > 0;
-  const locked = Boolean(picked) || match.lockedPlayerIds.includes(playerId);
+  const lockedOnServer = match.lockedPlayerIds.includes(playerId);
+  const locked = Boolean(picked) || lockedOnServer;
   const opponentLocked = match.lockedPlayerIds.includes(opponent.id);
   const canMove = match.status === "playing" && !counting && !locked;
 
   // A new round (or a new match) clears the local pick.
   useEffect(() => setPicked(null), [match.id, match.rounds.length]);
+  // Same round, new clock, and the server holds no move for us: the match or the server was restarted.
+  useEffect(() => {
+    if (!lockedOnServer) setPicked(null);
+  }, [match.roundEndsAt]);
 
   function choose(move: Move) {
     if (!canMove) return;

@@ -37,7 +37,7 @@ import {
   getPhaseMatches
 } from "./phase.service.js";
 import { cancel, clearMatchClock, schedule, startRoundClock } from "./timer.service.js";
-import { AdminActionType, Lobby, Match, Move, MOVES, PlayerRef, Tournament, TournamentPhase } from "./tournament.types.js";
+import { AdminActionType, Lobby, Match, Move, MOVES, Player, PlayerRef, Tournament, TournamentPhase } from "./tournament.types.js";
 import { emitFeed, emitSnapshot, lobbyRoom, SocketContext, socketOf } from "../socket/socket.types.js";
 
 /** How long both players see the previous round before the next move window opens. */
@@ -290,8 +290,10 @@ export function seedTournament(context: SocketContext, lobby: Lobby, options: { 
 export function unseedTournament(context: SocketContext, lobby: Lobby, tournament: Tournament) {
   if (tournament.status !== "seeded") throw new Error("Turnuva başladıktan sonra eşleşmeler bozulamaz");
   context.store.deleteTournament(tournament.id);
-  // Players kicked or gone while seeded were only marked eliminated; drop them now.
-  lobby.players = lobby.players.filter((player) => !player.isEliminated);
+  // Players kicked or gone while seeded kept their row; drop them now. Someone who only lost an
+  // admin-assigned match is still here and goes back into the draw.
+  lobby.players = lobby.players.filter((player) => !isGone(player));
+  for (const player of lobby.players) player.isEliminated = false;
   emitFeed(context, createFeedEvent(lobby.id, "admin_action", "Eşleşmeler bozuldu, lobi yeniden açık."));
 }
 
@@ -403,7 +405,9 @@ export function resetForNewTournament(context: SocketContext, lobby: Lobby, tour
   if (tournament.status !== "finished") throw new Error("Turnuva henüz bitmedi");
   context.store.deleteTournament(tournament.id);
   lobby.status = "waiting";
-  lobby.players = lobby.players.filter((player) => player.isTest || player.connectionStatus === "online");
+  lobby.players = lobby.players.filter(
+    (player) => !isGone(player) && (player.isTest || player.connectionStatus === "online")
+  );
   for (const player of lobby.players) {
     player.isEliminated = false;
     player.isReady = Boolean(player.isTest);
@@ -463,6 +467,11 @@ function isOnline(lobby: Lobby, playerId: string) {
 function hasLeft(lobby: Lobby, playerId: string) {
   const player = lobby.players.find((candidate) => candidate.id === playerId);
   return !player || player.isEliminated;
+}
+
+/** Left or was kicked: `removePlayer` takes the reconnect token away. */
+function isGone(player: Player) {
+  return !player.reconnectToken;
 }
 
 function setEliminated(lobby: Lobby, ref: PlayerRef | null, value: boolean) {

@@ -109,7 +109,7 @@ export function injectSeo(html: string, page: SeoTags): string {
   for (const [key, value] of Object.entries(values)) {
     const attr = key === "canonical" ? "href" : "content";
     const re = new RegExp(`(data-seo="${key}"[^>]*?\\s${attr}=")[^"]*(")`);
-    // Replacer functions: user text containing "$1" or "    next = next.replace(re, `$1${escapeAttr(value)}$2`);" must not be read as a replacement pattern.
+    // Replacer functions: user text containing "$1" or "$&" must not be read as a replacement pattern.
     next = next.replace(re, (_match, open: string, close: string) => `${open}${escapeAttr(value)}${close}`);
   }
 

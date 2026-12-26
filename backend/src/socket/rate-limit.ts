@@ -82,14 +82,15 @@ export class ConnectionCounter {
 }
 
 /**
- * Client IP for limits. `x-forwarded-for` is only trusted when TRUST_PROXY=1,
- * otherwise any client could pick its own key and dodge the limits.
+ * Client IP for limits. `x-forwarded-for` is only trusted when TRUST_PROXY=1, and then only
+ * its last entry: that one was written by our proxy. Anything before it came from the client,
+ * who could otherwise pick a new key per request and dodge the limits.
  */
 export function clientIp(socket: Pick<Socket, "handshake">, trustProxy = config.trustProxy) {
   if (trustProxy) {
     const forwarded = socket.handshake.headers["x-forwarded-for"];
-    const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0]?.trim();
-    if (first) return first;
+    const last = String(forwarded ?? "").split(",").at(-1)?.trim();
+    if (last) return last;
   }
   return socket.handshake.address;
 }

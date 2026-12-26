@@ -26,6 +26,7 @@ IMAGE=ghcr.io/mihrimatrix/online-tas-kagit-makas:latest
 PUBLIC_ORIGIN=https://rps.ornek.com
 FRONTEND_ORIGIN=https://rps.ornek.com
 TRUST_PROXY=1
+PORT=127.0.0.1:4000   # dışarıdan yalnızca proxy üzerinden erişilsin
 ```
 
 Ardından container'ı başlatın:
@@ -36,7 +37,9 @@ docker compose pull && docker compose up -d
 curl -s http://127.0.0.1:4000/health   # {"ok":true,"version":"<sha>",...}
 ```
 
-`TRUST_PROXY=1` yalnızca uygulama bir reverse proxy arkasındayken açılmalı. Bu ayar kapalıysa tüm oyuncular proxy'nin IP'sinden geliyormuş gibi görünür ve IP başına limitler herkesi birlikte sayar. Proxy yokken açarsanız da istemciler `X-Forwarded-For` header'ıyla limitleri atlatabilir.
+`TRUST_PROXY=1` yalnızca uygulama bir reverse proxy arkasındayken açılmalı. Bu ayar kapalıysa tüm oyuncular proxy'nin IP'sinden geliyormuş gibi görünür ve IP başına limitler herkesi birlikte sayar. Proxy yokken açarsanız ya da 4000 portunu internete açık bırakırsanız istemciler `X-Forwarded-For` header'ıyla limitleri atlatabilir. Yukarıdaki `PORT=127.0.0.1:4000` satırı portu dışarıya kapatır.
+
+Uygulama header'daki son adrese, yani proxy'nin eklediğine güvenir. Proxy'nin önünde Cloudflare gibi ikinci bir katman varsa proxy'yi gerçek istemci IP'sini yazacak şekilde ayarlayın (Nginx'te `real_ip` modülü). Aksi halde bütün oyuncular CDN'in IP'siyle sayılır.
 
 ### Reverse proxy ayarı
 
@@ -75,7 +78,7 @@ Güncellemek için yeni imajı çekip container'ı yeniden başlatın:
 docker compose pull && docker compose up -d
 ```
 
-Bir sürümü geri almak için `.env` içinde `IMAGE` değerini bir önceki sha etiketine çevirip aynı komutu çalıştırın. Container durdurulurken SIGTERM gelir ve durum diske hemen yazılır. Yeniden başladığında lobiler ve saatler geri kurulur.
+Bir sürümü geri almak için `.env` içinde `IMAGE` değerini bir önceki sha etiketine çevirip aynı komutu çalıştırın. Container durdurulurken SIGTERM gelir ve durum diske hemen yazılır. Yeniden başladığında lobiler ve saatler geri kurulur. Veri dosyası okunamazsa sunucu boş başlar ve eski dosyayı `store.json.corrupt-<zaman>` adıyla saklar.
 
 ## 4. Yedek
 

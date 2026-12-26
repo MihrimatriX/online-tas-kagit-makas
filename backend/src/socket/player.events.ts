@@ -47,7 +47,8 @@ export function registerPlayerEvents(socket: AppSocket, context: SocketContext) 
     emitSnapshot(context, lobby.id);
   };
 
-  // A double-clicked "create" must not leave an orphan lobby behind with this socket inside.
+  // One socket, one seat: a double-clicked "create" (or a socket that starts spectating) would leave
+  // a player behind who counts as online forever, and their lobby would never be cleaned up.
   const assertNotInLobby = () => {
     if (store.getSession(socket.id).playerId) throw new Error("Zaten bir lobidesin");
   };
@@ -80,6 +81,7 @@ export function registerPlayerEvents(socket: AppSocket, context: SocketContext) 
 
   handle(socket, "lobby:spectate", (payload) => {
     const { lobbyCode } = spectateSchema.parse(payload);
+    assertNotInLobby();
     const lobby = store.findLobbyByCode(lobbyCode);
     if (!lobby) throw new Error("Bu kodla bir lobi yok");
     if (!lobby.overlayEnabled) throw new Error("Bu lobinin yayın ekranı kapalı");
@@ -130,6 +132,7 @@ export function registerPlayerEvents(socket: AppSocket, context: SocketContext) 
     }
 
     const { lobby, player } = validated;
+    if (store.getSession(socket.id).playerId !== player.id) assertNotInLobby();
     if (player.socketId && player.socketId !== socket.id) {
       const previous = context.io.sockets.sockets.get(player.socketId);
       previous?.emit("app:error", { message: "Bu oturum başka bir sekmede açıldı" });
