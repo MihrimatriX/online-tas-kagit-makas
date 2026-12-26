@@ -1,7 +1,8 @@
 node_modules
 **/node_modules
 **/dist
-data
+**/dist-demo
+**/data
 .git
 .gitignore
 .env
