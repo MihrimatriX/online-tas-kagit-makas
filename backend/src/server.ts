@@ -12,7 +12,7 @@ import { registerPlayerEvents } from "./socket/player.events.js";
 import { SocketContext } from "./socket/socket.types.js";
 import { clientIp, ConnectionCounter, lobbyCreateLimiter, limits } from "./socket/rate-limit.js";
 import { MemoryStore } from "./state/memory-store.js";
-import { loadPersistedStore, savePersistedStore } from "./state/persist.js";
+import { loadPersistedStore, quarantineDataFile, savePersistedStore } from "./state/persist.js";
 import { LEADERBOARD_MIN_MATCHES, leaderboard, toPublicProfile } from "./tournament/stats.service.js";
 import { restoreAfterBoot, sweepIdleLobbies } from "./tournament/presence.service.js";
 
@@ -24,7 +24,7 @@ const SWEEP_INTERVAL_MS = 10 * 60 * 1000;
 
 const app = express();
 app.disable("x-powered-by");
-if (config.trustProxy) app.set("trust proxy", true);
+if (config.trustProxy) app.set("trust proxy", 1);
 app.use(cors({ origin: corsOrigin }));
 app.use((_req, res, next) => {
   res.set({
@@ -41,12 +41,7 @@ const io = new Server(httpServer, {
   maxHttpBufferSize: 16 * 1024
 });
 
-const store = new MemoryStore();
-try {
-  if (loadPersistedStore(store)) console.log(`Loaded persisted state: ${store.lobbies.size} lobbies`);
-} catch (error) {
-  console.error("Failed to load persisted state, starting empty", error);
-}
+const store = loadStore();
 
 const context: SocketContext = { io, store };
 
@@ -127,6 +122,17 @@ for (const signal of ["SIGTERM", "SIGINT"] as const) {
     }
     process.exit(0);
   });
+}
+
+function loadStore() {
+  const loaded = new MemoryStore();
+  try {
+    if (loadPersistedStore(loaded)) console.log(`Loaded persisted state: ${loaded.lobbies.size} lobbies`);
+    return loaded;
+  } catch (error) {
+    console.error(`Failed to load persisted state, starting empty. Old file kept at: ${quarantineDataFile() ?? "(could not move)"}`, error);
+    return new MemoryStore(); // not `loaded`: it may be half filled
+  }
 }
 
 function resolveCorsOrigin(): boolean | string | string[] {

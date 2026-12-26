@@ -74,6 +74,17 @@ export function loadPersistedStore(store: MemoryStore, filePath = defaultDataPat
   return true;
 }
 
+/** Moves an unreadable data file aside, so the next save can't overwrite it. Returns the new path. */
+export function quarantineDataFile(filePath = defaultDataPath()) {
+  const target = `${filePath}.corrupt-${Date.now()}`;
+  try {
+    renameSync(filePath, target);
+    return target;
+  } catch {
+    return null;
+  }
+}
+
 export function savePersistedStore(store: MemoryStore, filePath?: string) {
   if (process.env.PERSIST === "0") return;
   filePath ??= defaultDataPath();

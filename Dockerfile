@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -15,7 +15,15 @@ COPY frontend ./frontend
 ENV VITE_SOCKET_URL=
 RUN npm run build
 
-FROM node:22-alpine AS runner
+# Runtime packages only: no Vite, TypeScript or test tools in the published image.
+FROM node:26-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY backend/package.json ./backend/
+COPY frontend/package.json ./frontend/
+RUN npm ci --omit=dev -w backend
+
+FROM node:26-alpine AS runner
 WORKDIR /app
 
 # Shown in /health and the boot log; CI passes the commit SHA.
@@ -29,17 +37,15 @@ ENV NODE_ENV=production \
     FRONTEND_ORIGIN=* \
     GIT_SHA=$GIT_SHA
 
-COPY package.json package-lock.json ./
 COPY backend/package.json ./backend/
-
-COPY --from=build /app/node_modules ./node_modules
+COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/backend/dist ./backend/dist
 COPY --from=build /app/frontend/dist ./frontend/dist
 
 RUN mkdir -p /data \
   && addgroup -S tmk \
   && adduser -S tmk -G tmk \
-  && chown -R tmk:tmk /app /data
+  && chown tmk:tmk /data
 
 USER tmk
 EXPOSE 4000
@@ -48,4 +54,5 @@ VOLUME ["/data"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD wget -qO- http://127.0.0.1:4000/health >/dev/null || exit 1
 
-CMD ["npm", "run", "start", "-w", "backend"]
+# Node itself is PID 1, so `docker stop` (SIGTERM) reaches the handler that flushes state to disk.
+CMD ["node", "backend/dist/server.js"]

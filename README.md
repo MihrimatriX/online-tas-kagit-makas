@@ -41,6 +41,7 @@ Yerelde denemek için: `npm run dev:demo`. İlk kurulumda bir kez **Settings →
 ## Hızlı başlangıç (Docker)
 
 ```bash
+docker network create proxy-network   # yalnızca ilk kurulumda
 docker compose up -d --build
 ```
 
@@ -48,7 +49,7 @@ Uygulama [http://localhost:4000](http://localhost:4000) adresinde açılır. Sun
 
 ## Geliştirme
 
-Node.js 22+ ve npm gerekir.
+Node.js 22.12+ ve npm gerekir (CI ve Docker imajı Node 26 kullanır).
 
 ```bash
 npm install
@@ -99,7 +100,7 @@ frontend/src/
 | `VITE_SOCKET_URL` | Build-time socket URL (boşsa same-origin) | boş                 |
 | `NODE_ENV`        | `production` ise eksik üretim ayarları loglanır | Docker'da `production` |
 | `GIT_SHA`         | `/health` ve açılış logunda görünen sürüm | `dev` |
-| `TRUST_PROXY`     | `1` ise IP için `X-Forwarded-For` kullanılır (reverse proxy arkasında açın) | kapalı |
+| `TRUST_PROXY`     | `1` ise IP, `X-Forwarded-For` içindeki son adresten (proxy'nin yazdığı) okunur. Reverse proxy arkasında açın | kapalı |
 | `MAX_CONNECTIONS_PER_IP` | IP başına eşzamanlı socket | `20` |
 | `RATE_EVENT_BURST` / `RATE_EVENT_PER_SECOND` | Socket başına event limiti (token bucket) | `20` / `10` |
 | `RATE_LOBBY_BURST` / `RATE_LOBBY_PER_MINUTE` | IP başına lobi açma limiti | `5` / `1` |

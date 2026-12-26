@@ -4,7 +4,7 @@
   "description": "Real-time rock-paper-scissors tournament (React + Socket.io)",
   "license": "MIT",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "workspaces": [
     "backend",
@@ -24,6 +24,6 @@
     "docker:logs": "docker compose logs -f"
   },
   "devDependencies": {
-    "concurrently": "^9.2.1"
+    "concurrently": "^10.1.0"
   }
 }

@@ -70,7 +70,8 @@ function PlayerApp({ initialCode }: { initialCode: string }) {
       },
       disconnect: (reason: Socket.DisconnectReason) => {
         setConnected(false);
-        // TODO(human): decide when this disconnect means "another tab took the session" → setTakenOver(...)
+        // The server only hangs up on a socket itself when a newer tab claims the same player.
+        setTakenOver(reason === "io server disconnect");
       },
       "session:ready": (payload: SessionState) => {
         saveSession(payload);

@@ -53,7 +53,7 @@ describe("clientIp", () => {
 
   it("ignores X-Forwarded-For unless the proxy is trusted", () => {
     expect(clientIp(socket("1.2.3.4"), false)).toBe("10.0.0.1");
-    expect(clientIp(socket("1.2.3.4, 5.6.7.8"), true)).toBe("1.2.3.4");
+    expect(clientIp(socket("1.2.3.4, 5.6.7.8"), true)).toBe("5.6.7.8");
     expect(clientIp(socket(), true)).toBe("10.0.0.1");
   });
 });
